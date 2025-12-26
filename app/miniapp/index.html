@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>نرخ روز</title>
+
+  <style>
+    :root{
+      --bg:#f7f8fc; --bg2:#eef2ff;
+      --card:#ffffff; --card2: rgba(255,255,255,.72);
+      --text:#0b1220; --muted:#64748b;
+      --border: rgba(2,6,23,.10);
+      --shadow: 0 14px 34px rgba(2,6,23,.10);
+      --shadow2: 0 8px 22px rgba(2,6,23,.08);
+
+      --up:#16a34a; --down:#dc2626; --flat:#d97706;
+      --accent1:#4f46e5; --accent2:#06b6d4; --accent3:#22c55e;
+
+      --chip: rgba(2,6,23,.05); --chipText:#334155;
+      --glow: radial-gradient(700px 350px at 10% -20%, rgba(79,70,229,.22), transparent 60%),
+              radial-gradient(700px 350px at 115% 0%, rgba(6,182,212,.20), transparent 55%),
+              radial-gradient(700px 350px at 55% 115%, rgba(34,197,94,.16), transparent 55%);
+      --hair: rgba(2,6,23,.12);
+    }
+
+    @media (prefers-color-scheme: dark){
+      :root{
+        --bg:#050815; --bg2:#0b1224;
+        --card:#0a1022; --card2: rgba(10,16,34,.68);
+        --text:#e5e7eb; --muted:#94a3b8;
+        --border: rgba(255,255,255,.09);
+        --shadow: 0 16px 40px rgba(0,0,0,.45);
+        --shadow2: 0 9px 24px rgba(0,0,0,.35);
+
+        --up:#4ade80; --down:#fb7185; --flat:#fbbf24;
+        --accent1:#7c3aed; --accent2:#22c55e; --accent3:#06b6d4;
+
+        --chip: rgba(255,255,255,.06); --chipText:#cbd5e1;
+        --glow: radial-gradient(700px 350px at 10% -20%, rgba(124,58,237,.24), transparent 60%),
+                radial-gradient(700px 350px at 115% 0%, rgba(34,197,94,.18), transparent 55%),
+                radial-gradient(700px 350px at 55% 115%, rgba(6,182,212,.16), transparent 55%);
+        --hair: rgba(255,255,255,.12);
+      }
+    }
+
+    html[data-theme="light"]{ color-scheme: light; }
+    html[data-theme="dark"]{ color-scheme: dark; }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto;
+      background: var(--glow), linear-gradient(180deg, var(--bg), var(--bg2));
+      color:var(--text);
+      direction:rtl;
+      -webkit-font-smoothing:antialiased;
+      overflow:hidden;
+    }
+
+    .wrap{
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 10px;
+      height: 100svh;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .glass{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), transparent 60%), var(--card2);
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow:hidden;
+    }
+
+    header.glass{ padding:10px 12px; }
+
+    /* ✅ هدر دو ردیفه (بدون تداخل با دکمه‌ها) */
+    .headerGrid{
+      display:grid;
+      grid-template-columns: 1fr auto;
+      grid-template-rows: auto auto;
+      gap:8px 10px;
+      align-items:center;
+    }
+
+    h1{
+      margin:0;
+      font-size:16px;
+      font-weight:950;
+      letter-spacing:.2px;
+      line-height:1.1;
+      white-space:nowrap;
+    }
+
+    .actions{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      justify-content:flex-start;
+    }
+
+    .iconBtn{
+      width:40px;height:40px;border-radius:14px;
+      border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), transparent 50%), var(--card);
+      color:var(--text);
+      box-shadow: var(--shadow2);
+      display:grid; place-items:center;
+      padding:0; cursor:pointer; user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      flex:0 0 auto;
+    }
+    .iconBtn svg{ width:18px; height:18px; opacity:.92; }
+    .iconBtn:active{ transform: scale(.987); }
+    .spinning svg{ animation: spin .9s linear infinite; }
+    @keyframes spin{ from{transform:rotate(0)} to{transform:rotate(360deg)} }
+
+    /* ✅ تاریخ‌ها در ردیف جدا (کامل و منظم) */
+    .datesBar{
+      grid-column: 1 / -1;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding-top:4px;
+      border-top: 1px solid rgba(255,255,255,.06);
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: var(--chip);
+      color: var(--chipText);
+      font-size:11px;
+      white-space:nowrap;
+      line-height:1;
+      flex: 0 0 auto;
+    }
+
+    .sep{
+      width:1px;
+      height:12px;
+      background:var(--hair);
+      opacity:.8;
+      flex:0 0 auto;
+    }
+
+    /* روی موبایل: تاریخ‌ها wrap می‌شن اما تمیز */
+    @media (max-width: 420px){
+      .datesBar{
+        flex-wrap: wrap;
+        gap:8px;
+      }
+      .sep{ display:none; }
+      .pill{ padding:6px 9px; }
+      .iconBtn{ width:38px;height:38px;border-radius:13px; }
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+      flex:1 1 auto;
+      min-height: 0;
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), transparent 55%), var(--card2);
+      border:1px solid var(--border);
+      border-radius:16px;
+      box-shadow: var(--shadow2);
+      padding:10px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+
+    .label{
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      font-size:11px;
+      color:var(--muted);
+      margin-bottom:6px;
+      white-space:nowrap;
+    }
+    .badge{
+      font-size:10px; padding:3px 7px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+      white-space:nowrap;
+    }
+
+    .value{
+      direction:ltr; text-align:left;
+      white-space:nowrap; letter-spacing:.2px;
+      margin-bottom:6px;
+    }
+
+    .int{ font-size: clamp(17px, 4.2vw, 22px); font-weight: 950; }
+    .dec{
+      font-size: clamp(10px, 2.4vw, 12px);
+      opacity:.70;
+      margin-left:2px;
+      vertical-align: baseline;
+      line-height:1;
+    }
+    .unit{
+      font-size: clamp(10px, 2.4vw, 12px);
+      opacity:.75;
+      margin-right:6px;
+      white-space:nowrap;
+    }
+
+    .sub{
+      display:flex;
+      justify-content:space-between;
+      align-items:baseline;
+      min-height:16px;
+      line-height:16px;
+      font-size:11px;
+      color:var(--muted);
+      margin-top:auto;
+    }
+    .hint{ font-weight:900; letter-spacing:.2px; line-height:16px; }
+
+    .statusBar{
+      padding:9px 12px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+
+    .dot{
+      width:9px;height:9px;border-radius:99px;
+      background: var(--flat);
+      box-shadow: 0 0 0 4px rgba(217,119,6,.12);
+    }
+    .ok{ background: var(--up); box-shadow: 0 0 0 4px rgba(34,197,94,.12); }
+    .bad{ background: var(--down); box-shadow: 0 0 0 4px rgba(251,113,133,.12); }
+
+    .muted{ color:var(--muted); font-size:11px; }
+    .srOnly{
+      position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+      overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <header class="glass">
+      <div class="headerGrid">
+        <h1>نرخ روز</h1>
+
+        <div class="actions">
+          <button class="iconBtn" id="themeBtn" aria-label="تم">
+            <span class="srOnly" id="themeLabel">auto</span>
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v2"/><path d="M12 20v2"/>
+              <path d="M2 12h2"/><path d="M20 12h2"/>
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M21 12a9 9 0 0 1-9 9"/>
+            </svg>
+          </button>
+
+          <button class="iconBtn" id="refreshBtn" aria-label="بروزرسانی">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-3-6.7"/>
+              <path d="M21 3v6h-6"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="datesBar" aria-label="تاریخ‌ها">
+          <span class="pill" id="dPersian">—</span>
+          <span class="sep"></span>
+          <span class="pill" id="dHijri">—</span>
+          <span class="sep"></span>
+          <span class="pill" id="dGreg">—</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="label"><span>بیت‌کوین</span><span class="badge">BTC / USD</span></div>
+        <div class="value" id="btcVal">—</div>
+        <div class="sub"><span>وضعیت</span><span class="hint" id="btcHint">—</span></div>
+      </div>
+
+      <div class="card">
+        <div class="label"><span>اتریوم</span><span class="badge">ETH / USD</span></div>
+        <div class="value" id="ethVal">—</div>
+        <div class="sub"><span>وضعیت</span><span class="hint" id="ethHint">—</span></div>
+      </div>
+
+      <div class="card">
+        <div class="label"><span>تتر</span><span class="badge">USDT / تومان</span></div>
+        <div class="value" id="usdtVal">—</div>
+        <div class="sub"><span>تغییر</span><span class="hint" id="usdtHint">—</span></div>
+      </div>
+
+      <div class="card">
+        <div class="label"><span>طلای&nbsp;۱۸&nbsp;عیار</span><span class="badge">هر گرم</span></div>
+        <div class="value" id="goldVal">—</div>
+        <div class="sub"><span>تغییر</span><span class="hint" id="goldHint">—</span></div>
+      </div>
+    </div>
+
+    <div class="glass statusBar">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        <span class="dot" id="dot"></span>
+        <div style="min-width:0">
+          <div style="font-weight:900;font-size:11px" id="updatedAt">در حال دریافت…</div>
+        </div>
+      </div>
+      <div class="muted" id="lastSync">—</div>
+    </div>
+
+  </div>
+
+  <script>
+    const el = id => document.getElementById(id);
+
+    // Dates (جمع‌وجور و قابل اعتماد)
+    function renderDates(){
+      const now = new Date();
+
+      const pers = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+        year:"numeric", month:"2-digit", day:"2-digit"
+      }).format(now);
+
+      const hijri = new Intl.DateTimeFormat("fa-IR-u-ca-islamic", {
+        year:"numeric", month:"2-digit", day:"2-digit"
+      }).format(now);
+
+      const greg = new Intl.DateTimeFormat("en-GB", {
+        year:"numeric", month:"2-digit", day:"2-digit"
+      }).format(now);
+
+      el("dPersian").textContent = "شمسی " + pers;
+      el("dHijri").textContent = "قمری " + hijri;
+      el("dGreg").textContent = "میلادی " + greg;
+    }
+    renderDates();
+
+    // Theme
+    const THEME_KEY = "nr_theme_mode";
+    function getTheme(){
+      const v = localStorage.getItem(THEME_KEY);
+      return (v==="light"||v==="dark"||v==="auto") ? v : "auto";
+    }
+    function updateThemeIcon(mode){
+      const icon = el("themeIcon");
+      const label = el("themeLabel");
+      if (label) label.textContent = mode;
+
+      if (mode === "light"){
+        icon.innerHTML = `
+          <path d="M12 2v2"/><path d="M12 20v2"/>
+          <path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/>
+          <path d="M2 12h2"/><path d="M20 12h2"/>
+          <path d="M4.93 19.07l1.41-1.41"/><path d="M17.66 6.34l1.41-1.41"/>
+          <circle cx="12" cy="12" r="4"/>
+        `;
+      } else if (mode === "dark"){
+        icon.innerHTML = `<path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/>`;
+      } else {
+        icon.innerHTML = `
+          <path d="M12 2v2"/><path d="M12 20v2"/>
+          <path d="M2 12h2"/><path d="M20 12h2"/>
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M21 12a9 9 0 0 1-9 9"/>
+        `;
+      }
+    }
+    function setTheme(mode){
+      if (mode === "auto") document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", mode);
+      localStorage.setItem(THEME_KEY, mode);
+      updateThemeIcon(mode);
+    }
+    function applyTelegramTheme(){
+      if (!window.Telegram || !Telegram.WebApp) return false;
+      const tg = Telegram.WebApp;
+      try{ tg.expand(); }catch(e){}
+      const scheme = (tg.colorScheme || "").toLowerCase();
+      if (scheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (scheme === "light") document.documentElement.setAttribute("data-theme", "light");
+      else document.documentElement.removeAttribute("data-theme");
+      updateThemeIcon("auto");
+      return true;
+    }
+    (function initTheme(){
+      const saved = getTheme();
+      if (saved === "light" || saved === "dark"){ setTheme(saved); return; }
+      const applied = applyTelegramTheme();
+      if (!applied) setTheme("auto");
+    })();
+
+    el("themeBtn").addEventListener("click", ()=>{
+      const cur = getTheme();
+      const next = cur === "auto" ? "light" : (cur === "light" ? "dark" : "auto");
+      setTheme(next);
+      if (next === "auto") applyTelegramTheme();
+    });
+
+    // Formatting
+    function splitNumber(x, fd){
+      if (x==null) return null;
+      const n = Number(x);
+      if (!Number.isFinite(n)) return null;
+      const formatted = n.toLocaleString("fa-IR", { minimumFractionDigits: fd, maximumFractionDigits: fd })
+                         .replaceAll("٬", ",");
+      const parts = formatted.split("٫");
+      return { int: parts[0], dec: parts[1] ? "٫" + parts[1] : "" };
+    }
+    function fmtValue(x, unit, fd){
+      const p = splitNumber(x, fd);
+      if (!p) return "—";
+      return `<span class="int">${p.int}</span><span class="dec">${p.dec}</span><span class="unit">${unit}</span>`;
+    }
+    function fmtPct(x){
+      if (x==null) return "—";
+      const n = Number(x);
+      if (!Number.isFinite(n)) return "—";
+      const arrow = n > 0 ? "↑" : (n < 0 ? "↓" : "→");
+      return `${arrow} ${Math.abs(n).toFixed(2)}%`;
+    }
+    function paintHint(id, pct){
+      const e = el(id);
+      if (!e) return;
+      if (pct==null){ e.innerText="—"; e.style.color="var(--muted)"; return; }
+      const n = Number(pct);
+      e.innerText = fmtPct(n);
+      e.style.color = n > 0 ? "var(--up)" : (n < 0 ? "var(--down)" : "var(--flat)");
+    }
+    function setNet(ok){
+      const dot = el("dot");
+      dot.className = "dot " + (ok ? "ok" : "bad");
+    }
+
+    async function loadPrices(manual=false){
+      const refreshBtn = el("refreshBtn");
+      if (manual) refreshBtn.classList.add("spinning");
+      try{
+        const r = await fetch("/api/prices", { cache:"no-store" });
+        if (!r.ok) throw new Error("HTTP "+r.status);
+        const j = await r.json();
+        const p = j.prices || {};
+
+        el("btcVal").innerHTML  = fmtValue(p.btc_usd, "$", 0);
+        el("ethVal").innerHTML  = fmtValue(p.eth_usd, "$", 2);
+        el("usdtVal").innerHTML = fmtValue(p.usdt_tmn, "تومان", 0);
+        el("goldVal").innerHTML = fmtValue(p.gold18_tmn, "تومان", 0);
+
+        paintHint("usdtHint", p.usdt_change_pct);
+        paintHint("goldHint", p.gold18_change_pct);
+
+        el("btcHint").innerText = (p.btc_usd == null) ? "—" : "Live";
+        el("ethHint").innerText = (p.eth_usd == null) ? "—" : "Live";
+        el("btcHint").style.color = (p.btc_usd == null) ? "var(--muted)" : "var(--accent2)";
+        el("ethHint").style.color = (p.eth_usd == null) ? "var(--muted)" : "var(--accent2)";
+
+        if (j.updated_at){
+          const d = new Date(j.updated_at);
+          el("updatedAt").innerText = "آخرین بروزرسانی";
+          el("lastSync").innerText = d.toLocaleTimeString("fa-IR");
+        } else {
+          el("updatedAt").innerText = "آخرین بروزرسانی";
+          el("lastSync").innerText = "—";
+        }
+
+        setNet(true);
+      }catch(e){
+        setNet(false);
+        el("updatedAt").innerText = "خطا در دریافت اطلاعات";
+        el("lastSync").innerText = "—";
+      } finally {
+        refreshBtn.classList.remove("spinning");
+      }
+    }
+
+    el("refreshBtn").addEventListener("click", ()=>loadPrices(true));
+    loadPrices();
+    setInterval(loadPrices, 15000);
+  </script>
+</body>
+</html>
